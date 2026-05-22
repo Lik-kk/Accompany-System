@@ -1,18 +1,10 @@
 // router/index.js
 import { createWebHashHistory, createRouter } from 'vue-router'
 
-import Layout from '../pages/Main.vue'
-import Home from '../pages/Home.vue'
-import Order from '../pages/Order.vue'
-import User from '../pages/User.vue'
-import Login from '../pages/Login.vue'
-import createOrder from '../pages/CreateOrder.vue'
-import detail from '../pages/Detail.vue'
-
 const routes = [
   {
     path: '/',
-    component: Layout,
+    component: () => import('../pages/Main.vue'),
     redirect: '/home',
     children: [
       {
@@ -20,9 +12,9 @@ const routes = [
         meta: {
           icon: 'home-o',
           name: '首页',
-          requiresAuth: true  // 添加需要登录的标识
+          requiresAuth: true
         },
-        component: Home
+        component: () => import('../pages/Home.vue')
       },
       {
         path: 'order',
@@ -31,7 +23,7 @@ const routes = [
           name: '订单',
           requiresAuth: true
         },
-        component: Order
+        component: () => import('../pages/Order.vue')
       },
       {
         path: 'user',
@@ -40,26 +32,26 @@ const routes = [
           name: '我的',
           requiresAuth: true
         },
-        component: User
+        component: () => import('../pages/User.vue')
       }
     ]
   },
   {
     path: '/login',
     name: "login",
-    component: Login,
+    component: () => import('../pages/Login.vue'),
     meta: { requiresAuth: false }
   },
   {
     path: '/createOrder',
     name: "createOrder",
-    component: createOrder,
+    component: () => import('../pages/CreateOrder.vue'),
     meta: { requiresAuth: true }
   },
   {
     path: '/detail',
     name: "detail",
-    component: detail,
+    component: () => import('../pages/Detail.vue'),
     meta: { requiresAuth: true }
   },
 ]
@@ -69,18 +61,14 @@ const router = createRouter({
   routes
 })
 
-// 全局路由守卫
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('h5_token')
   const userInfo = localStorage.getItem('h5_userInfo')
   const isLoggedIn = token && userInfo
 
-  // 需要登录的页面
   if (to.meta.requiresAuth && !isLoggedIn) {
-    // 未登录，跳转到登录页
     next('/login')
   }
-  // 已登录但要去登录页，跳转到首页
   else if (to.path === '/login' && isLoggedIn) {
     next('/home')
   }

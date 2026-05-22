@@ -1,32 +1,22 @@
 // router/index.js
 import { createRouter, createWebHashHistory } from "vue-router"
 
-import Layout from '../views/Main.vue'
-import Login from '../views/Login.vue'
-import Dashboard from '../views/Dashboard.vue'
-import Admin from '../views/auth/Admin.vue'
-import Group from '../views/auth/Group.vue'
-import Staff from '../views/vppz/Staff.vue'
-import Order from '../views/vppz/Order.vue'
-
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     {
       path: '/',
-      component: Layout,
+      component: () => import('../views/Main.vue'),
       name: 'main',
       redirect: (to) => {
         try {
           const localData = localStorage.getItem('pz_v3pz')
           if (localData) {
             const parsedData = JSON.parse(localData)
-            // 修复: routerList 可能是 routerList 或 roterList
             const routerList = parsedData.menu?.routerList || parsedData.menu?.roterList
 
             if (routerList && routerList.length > 0) {
               const firstRoute = routerList[0]
-              // 如果有 children，取第一个 children
               if (firstRoute.children && firstRoute.children.length > 0) {
                 return firstRoute.children[0].meta?.path || '/dashboard'
               }
@@ -50,7 +40,7 @@ const router = createRouter({
             describe: '用于展示当前系统中的统计数据、统计报表及重要实时数据',
             requiresAuth: true
           },
-          component: Dashboard
+          component: () => import('../views/Dashboard.vue')
         },
         {
           path: 'auth',
@@ -67,7 +57,7 @@ const router = createRouter({
                 describe: '管理员可以进行编辑，权限修改后需要登出才会生效',
                 requiresAuth: true
               },
-              component: Admin
+              component: () => import('../views/auth/Admin.vue')
             },
             {
               path: 'group',
@@ -79,7 +69,7 @@ const router = createRouter({
                 describe: '菜单规则通常对应一个控制器的方法,同时菜单栏数据也从规则中获取',
                 requiresAuth: true
               },
-              component: Group
+              component: () => import('../views/auth/Group.vue')
             }
           ]
         },
@@ -98,7 +88,7 @@ const router = createRouter({
                 describe: '陪护师可以进行创建和修改，设置对应生效状态控制C端选择',
                 requiresAuth: true
               },
-              component: Staff
+              component: () => import('../views/vppz/Staff.vue')
             },
             {
               path: 'order',
@@ -110,7 +100,7 @@ const router = createRouter({
                 describe: 'C端下单后可以查看所有订单状态，已支付的订单可以完成陪护状态修改',
                 requiresAuth: true
               },
-              component: Order
+              component: () => import('../views/vppz/Order.vue')
             }
           ]
         }
@@ -118,10 +108,9 @@ const router = createRouter({
     },
     {
       path: '/login',
-      component: Login,
+      component: () => import('../views/Login.vue'),
       meta: { requiresAuth: false }
     },
-    // 添加 404 重定向
     {
       path: '/:pathMatch(.*)*',
       redirect: '/dashboard'
